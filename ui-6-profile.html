@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-6: Profile - TaskConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #667eea;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 32px;
+        }
+        
+        .sidebar {
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .sidebar-nav {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        
+        .sidebar-item {
+            padding: 14px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        
+        .sidebar-item:hover {
+            background: #f9fafb;
+        }
+        
+        .sidebar-item.active {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+        
+        .sidebar-icon {
+            font-size: 18px;
+        }
+        
+        .content-area {
+            min-height: 600px;
+        }
+        
+        .profile-header {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 4px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .profile-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        
+        .profile-email {
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        
+        .profile-member-since {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid #f3f4f6;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+        }
+        
+        .btn-edit {
+            padding: 8px 20px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #374151;
+            transition: background 0.3s;
+        }
+        
+        .btn-edit:hover {
+            background: #e5e7eb;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        input[readonly] {
+            background: #f9fafb;
+            color: #6b7280;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-badge {
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .skill-remove {
+            cursor: pointer;
+            color: #9333ea;
+            font-weight: 700;
+        }
+        
+        .add-skill-btn {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s;
+        }
+        
+        .add-skill-btn:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+            color: #667eea;
+        }
+        
+        .security-setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #f3f4f6;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .security-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        
+        .security-info p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 28px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: .4s;
+            border-radius: 28px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(28px);
+        }
+        
+        .btn-primary {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            padding: 12px 28px;
+            background: white;
+            color: #dc2626;
+            border: 2px solid #fecaca;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-danger:hover {
+            background: #fef2f2;
+            border-color: #dc2626;
+        }
+        
+        .success-message {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .success-message-text {
+            color: #047857;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🔗 TaskConnect</div>
+        <nav class="nav">
+            <a class="nav-link" href="ui-2-dashboard.html">Dashboard</a>
+            <a class="nav-link" href="ui-3-browse.html">Browse Tasks</a>
+            <a class="nav-link" href="ui-5-create-task.html">Post a Task</a>
+            <a class="nav-link" href="#">My Tasks</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notification-icon" onclick="location.href='ui-7-notifications.html'">
+                🔔
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-avatar">JD</div>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="sidebar-item active">
+                    <span class="sidebar-icon">👤</span>
+                    <span>Profile Info</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-icon">🔒</span>
+                    <span>Security</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-icon">🔔</span>
+                    <span>Notifications</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-icon">💳</span>
+                    <span>Payment Methods</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-icon">⚙️</span>
+                    <span>Preferences</span>
+                </div>
+            </nav>
+        </aside>
+        
+        <div class="content-area">
+            <div class="profile-header">
+                <div class="profile-avatar-large">
+                    JD
+                    <div class="avatar-edit-btn">📷</div>
+                </div>
+                <h1 class="profile-name">John Doe</h1>
+                <p class="profile-email">john.doe@email.com</p>
+                <p class="profile-member-since">Member since January 2023</p>
+                
+                <div class="profile-stats">
+                    <div class="stat">
+                        <div class="stat-value">48</div>
+                        <div class="stat-label">Completed Tasks</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">4.9</div>
+                        <div class="stat-label">Average Rating</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">$2,450</div>
+                        <div class="stat-label">Total Earned</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">95%</div>
+                        <div class="stat-label">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="success-alert" class="success-message">
+                <div class="success-message-text">✓ Profile updated successfully!</div>
+            </div>
+            
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Personal Information</h2>
+                    <button class="btn-edit" onclick="toggleEdit()">Edit Profile</button>
+                </div>
+                
+                <form id="profile-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="first-name">First Name</label>
+                            <input type="text" id="first-name" value="John" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="last-name">Last Name</label>
+                            <input type="text" id="last-name" value="Doe" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" value="john.doe@email.com" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" value="+1 (555) 123-4567" readonly>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" readonly>Experienced graphic designer with 8+ years in branding, logo design, and digital marketing. Passionate about creating memorable visual identities that help businesses stand out. I specialize in modern, minimalist designs that communicate clearly and effectively.</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" value="San Francisco, CA" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="timezone">Timezone</label>
+                            <select id="timezone" disabled>
+                                <option value="pst" selected>Pacific Time (PT)</option>
+                                <option value="est">Eastern Time (ET)</option>
+                                <option value="cst">Central Time (CT)</option>
+                                <option value="mst">Mountain Time (MT)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="website">Website / Portfolio</label>
+                            <input type="url" id="website" value="https://johndoe.design" readonly>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 24px; display: none;" id="save-buttons">
+                        <button type="button" class="btn-primary" onclick="saveProfile()">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Skills & Expertise</h2>
+                </div>
+                
+                <div class="skills-container">
+                    <span class="skill-badge">
+                        Adobe Illustrator
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        Logo Design
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        Brand Identity
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        UI/UX Design
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        Typography
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        Adobe Photoshop
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <span class="skill-badge">
+                        Figma
+                        <span class="skill-remove">×</span>
+                    </span>
+                    <button class="add-skill-btn">+ Add Skill</button>
+                </div>
+            </div>
+            
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Security Settings</h2>
+                </div>
+                
+                <div class="security-setting">
+                    <div class="security-info">
+                        <h4>Two-Factor Authentication</h4>
+                        <p>Add an extra layer of security to your account</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="security-setting">
+                    <div class="security-info">
+                        <h4>Email Notifications</h4>
+                        <p>Receive security alerts via email</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="security-setting">
+                    <div class="security-info">
+                        <h4>Login Alerts</h4>
+                        <p>Get notified of new login attempts</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div style="margin-top: 24px;">
+                    <button class="btn-primary">Change Password</button>
+                </div>
+            </div>
+            
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Danger Zone</h2>
+                </div>
+                
+                <p style="color: #6b7280; margin-bottom: 16px;">Once you delete your account, there is no going back. Please be certain.</p>
+                <button class="btn-danger">Delete Account</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleEdit() {
+            const inputs = document.querySelectorAll('#profile-form input, #profile-form textarea, #profile-form select');
+            const saveButtons = document.getElementById('save-buttons');
+            const editBtn = document.querySelector('.btn-edit');
+            
+            if (inputs[0].hasAttribute('readonly')) {
+                // Enable editing
+                inputs.forEach(input => {
+                    input.removeAttribute('readonly');
+                    input.removeAttribute('disabled');
+                });
+                saveButtons.style.display = 'block';
+                editBtn.textContent = 'Cancel';
+            } else {
+                // Disable editing
+                inputs.forEach(input => {
+                    if (input.tagName === 'SELECT') {
+                        input.setAttribute('disabled', 'disabled');
+                    } else {
+                        input.setAttribute('readonly', 'readonly');
+                    }
+                });
+                saveButtons.style.display = 'none';
+                editBtn.textContent = 'Edit Profile';
+            }
+        }
+        
+        function saveProfile() {
+            // Show success message
+            document.getElementById('success-alert').classList.add('show');
+            
+            // Disable editing
+            toggleEdit();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('success-alert').classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

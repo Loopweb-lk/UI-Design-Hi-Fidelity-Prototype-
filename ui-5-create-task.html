@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-5: Create Task - TaskConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: #667eea;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 32px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .page-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+        
+        .page-subtitle {
+            font-size: 16px;
+            color: #6b7280;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 48px;
+            position: relative;
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+        
+        .progress-line-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: #667eea;
+            width: 33%;
+            transition: width 0.3s;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #9ca3af;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #9ca3af;
+        }
+        
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: #374151;
+        }
+        
+        .form-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .required {
+            color: #ef4444;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .textarea-large {
+            min-height: 180px;
+        }
+        
+        .input-hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .checkbox-item label {
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+        
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        
+        .tag {
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .tag-remove {
+            cursor: pointer;
+            color: #9333ea;
+            font-weight: 700;
+        }
+        
+        .tag-input {
+            flex: 1;
+            min-width: 150px;
+            border: none;
+            outline: none;
+            padding: 6px;
+            font-size: 14px;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 24px;
+        }
+        
+        .radio-option {
+            flex: 1;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .radio-option:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+        
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .radio-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .radio-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+        
+        .radio-description {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+        
+        .file-upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        
+        .file-upload-text {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        
+        .file-upload-hint {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 2px solid #f3f4f6;
+        }
+        
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            background: white;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+        
+        .btn-primary {
+            flex: 2;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .info-box-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        .info-box-text {
+            font-size: 13px;
+            color: #1e40af;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🔗 TaskConnect</div>
+        <nav class="nav">
+            <a class="nav-link" href="ui-2-dashboard.html">Dashboard</a>
+            <a class="nav-link" href="ui-3-browse.html">Browse Tasks</a>
+            <a class="nav-link active" href="ui-5-create-task.html">Post a Task</a>
+            <a class="nav-link" href="#">My Tasks</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notification-icon" onclick="location.href='ui-7-notifications.html'">
+                🔔
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-avatar" onclick="location.href='ui-6-profile.html'">JD</div>
+        </div>
+    </header>
+    
+    <main class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Create a New Task</h1>
+            <p class="page-subtitle">Tell us about your project and find the perfect professional to help</p>
+        </div>
+        
+        <div class="form-card">
+            <div class="progress-steps">
+                <div class="progress-line">
+                    <div class="progress-line-fill"></div>
+                </div>
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">Basic Info</span>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">Details</span>
+                </div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">Review</span>
+                </div>
+            </div>
+            
+            <form>
+                <div class="form-section">
+                    <h2 class="section-title">Basic Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="task-title">Task Title <span class="required">*</span></label>
+                        <input type="text" id="task-title" placeholder="e.g., Design a modern logo for my startup" required>
+                        <div class="input-hint">Choose a clear, descriptive title that summarizes your task</div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category <span class="required">*</span></label>
+                            <select id="category" required>
+                                <option value="">Select a category</option>
+                                <option value="design">Design & Creative</option>
+                                <option value="development">Development & IT</option>
+                                <option value="writing">Writing & Translation</option>
+                                <option value="marketing">Marketing & Sales</option>
+                                <option value="video">Video & Animation</option>
+                                <option value="music">Music & Audio</option>
+                                <option value="business">Business & Consulting</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="subcategory">Subcategory <span class="required">*</span></label>
+                            <select id="subcategory" required>
+                                <option value="">Select a subcategory</option>
+                                <option value="logo">Logo Design</option>
+                                <option value="web">Web Design</option>
+                                <option value="graphics">Graphic Design</option>
+                                <option value="ui-ux">UI/UX Design</option>
+                                <option value="branding">Branding</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">Task Details</h2>
+                    
+                    <div class="form-group">
+                        <label for="description">Description <span class="required">*</span></label>
+                        <textarea id="description" class="textarea-large" placeholder="Describe your task in detail. Include what you need, your goals, and any specific requirements..." required></textarea>
+                        <div class="input-hint">Be as detailed as possible - clear descriptions attract better offers (minimum 100 characters)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="requirements">Key Requirements</label>
+                        <textarea id="requirements" placeholder="• List specific deliverables&#10;• Technical requirements&#10;• Quality standards&#10;• Timeline expectations"></textarea>
+                        <div class="input-hint">Use bullet points to list important requirements</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Required Skills <span class="required">*</span></label>
+                        <div class="tags-input">
+                            <span class="tag">Adobe Illustrator <span class="tag-remove">×</span></span>
+                            <span class="tag">Logo Design <span class="tag-remove">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Type and press Enter to add skills">
+                        </div>
+                        <div class="input-hint">Add relevant skills to help professionals find your task</div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">Budget & Timeline</h2>
+                    
+                    <div class="form-group">
+                        <label>Budget Type <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <label class="radio-option selected">
+                                <input type="radio" name="budget-type" value="fixed" checked>
+                                <div class="radio-title">Fixed Price</div>
+                                <div class="radio-description">Set a specific budget for the entire project</div>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="budget-type" value="hourly">
+                                <div class="radio-title">Hourly Rate</div>
+                                <div class="radio-description">Pay based on hours worked</div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="budget">Budget Amount ($) <span class="required">*</span></label>
+                            <input type="number" id="budget" placeholder="Enter amount" required>
+                            <div class="input-hint">This is your maximum budget</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="duration">Expected Duration <span class="required">*</span></label>
+                            <select id="duration" required>
+                                <option value="">Select duration</option>
+                                <option value="1-3">1-3 days</option>
+                                <option value="3-7">3-7 days</option>
+                                <option value="1-2weeks">1-2 weeks</option>
+                                <option value="2-4weeks">2-4 weeks</option>
+                                <option value="1month+">1 month or more</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">Additional Information</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <select id="location">
+                                <option value="remote">Remote</option>
+                                <option value="onsite">On-site</option>
+                                <option value="hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="experience">Experience Level</label>
+                            <select id="experience">
+                                <option value="entry">Entry Level</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="expert">Expert</option>
+                                <option value="any">Any Level</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Attachments</label>
+                        <div class="file-upload">
+                            <div class="file-upload-icon">📎</div>
+                            <div class="file-upload-text">Click to upload files</div>
+                            <div class="file-upload-hint">Support for images, PDFs, and documents up to 10MB</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <div class="info-box-title">💡 Tip for Better Results</div>
+                        <div class="info-box-text">
+                            Detailed task descriptions with clear requirements receive 3x more quality offers. Include examples, reference materials, and specific deliverables to attract the best professionals.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="location.href='ui-2-dashboard.html'">Save as Draft</button>
+                    <button type="button" class="btn-primary" onclick="publishTask()">Publish Task</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script>
+        function publishTask() {
+            if (confirm('Are you ready to publish this task? You can edit it later if needed.')) {
+                alert('Task published successfully! Redirecting to dashboard...');
+                window.location.href = 'ui-2-dashboard.html';
+            }
+        }
+        
+        // Radio button selection visual feedback
+        document.querySelectorAll('.radio-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+    </script>
+</body>
+</html>

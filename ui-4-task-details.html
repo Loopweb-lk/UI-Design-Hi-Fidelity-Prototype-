@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-4: Task Details - TaskConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #667eea;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .breadcrumb {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 32px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px 48px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 32px;
+        }
+        
+        .task-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+        }
+        
+        .task-header {
+            margin-bottom: 32px;
+        }
+        
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .task-category {
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .task-status {
+            background: #dcfce7;
+            color: #16a34a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .task-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+        
+        .task-stats {
+            display: flex;
+            gap: 32px;
+            padding: 20px 0;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-top: 32px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+        
+        .description-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #374151;
+        }
+        
+        .requirements-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .requirements-list li {
+            padding: 12px 0;
+            padding-left: 32px;
+            position: relative;
+            color: #374151;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .requirements-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            background: #f3f4f6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+        
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+        
+        .client-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .client-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        
+        .client-rating {
+            color: #f59e0b;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .client-stats {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .sidebar {
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .price-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .price-amount {
+            font-size: 48px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 8px;
+        }
+        
+        .price-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        
+        .offer-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .input-hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-save {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-save:hover {
+            background: #f8fafc;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #111827;
+            font-size: 14px;
+        }
+        
+        .success-notice {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .success-notice.show {
+            display: block;
+        }
+        
+        .success-notice-title {
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 4px;
+        }
+        
+        .success-notice-text {
+            font-size: 14px;
+            color: #047857;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🔗 TaskConnect</div>
+        <nav class="nav">
+            <a class="nav-link" href="ui-2-dashboard.html">Dashboard</a>
+            <a class="nav-link" href="ui-3-browse.html">Browse Tasks</a>
+            <a class="nav-link" href="ui-5-create-task.html">Post a Task</a>
+            <a class="nav-link" href="#">My Tasks</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notification-icon" onclick="location.href='ui-7-notifications.html'">
+                🔔
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-avatar" onclick="location.href='ui-6-profile.html'">JD</div>
+        </div>
+    </header>
+    
+    <div class="breadcrumb">
+        <a href="ui-2-dashboard.html">Dashboard</a> / <a href="ui-3-browse.html">Browse Tasks</a> / Task Details
+    </div>
+    
+    <div class="main-container">
+        <div class="task-content">
+            <div class="task-header">
+                <div class="task-meta">
+                    <span class="task-category">Design</span>
+                    <span class="task-status">Open for Offers</span>
+                </div>
+                <h1 class="task-title">Logo Design for Tech Startup</h1>
+                <div class="task-stats">
+                    <span class="stat-item">📍 Remote</span>
+                    <span class="stat-item">⏰ Posted 2 hours ago</span>
+                    <span class="stat-item">👁️ 124 views</span>
+                    <span class="stat-item">📊 8 offers</span>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">Description</h2>
+                <p class="description-text">
+                    We are launching a new SaaS platform focused on productivity tools for remote teams, and we need a modern, professional logo that reflects our brand values of efficiency, collaboration, and innovation.
+                </p>
+                <br>
+                <p class="description-text">
+                    The ideal logo should be minimalist yet memorable, work well in both color and black/white, and be scalable for various uses (website, app icon, social media, print materials). We're looking for something that feels contemporary and tech-forward while remaining approachable.
+                </p>
+                <br>
+                <p class="description-text">
+                    We value creative input and would like to see multiple concept directions before selecting the final design. The chosen designer will work closely with our team throughout the revision process.
+                </p>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">Requirements</h2>
+                <ul class="requirements-list">
+                    <li>Minimum 3 unique logo concepts for initial review</li>
+                    <li>Up to 3 rounds of revisions on selected concept</li>
+                    <li>Final deliverables in multiple formats: AI, EPS, SVG, PNG (transparent & white background), JPG</li>
+                    <li>Logo files in color, black/white, and single color versions</li>
+                    <li>Source files with layers and editable elements</li>
+                    <li>Simple brand guide showing color codes, fonts, and usage examples</li>
+                    <li>Copyright transfer upon project completion</li>
+                </ul>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">Required Skills</h2>
+                <div class="skills-tags">
+                    <span class="skill-tag">Logo Design</span>
+                    <span class="skill-tag">Adobe Illustrator</span>
+                    <span class="skill-tag">Brand Identity</span>
+                    <span class="skill-tag">Typography</span>
+                    <span class="skill-tag">Vector Graphics</span>
+                    <span class="skill-tag">Color Theory</span>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">About the Client</h2>
+                <div class="client-info">
+                    <div class="client-avatar">SM</div>
+                    <div class="client-details">
+                        <h4>Sarah Martinez</h4>
+                        <div class="client-rating">★★★★★ 4.9 (47 reviews)</div>
+                        <div class="client-stats">28 tasks posted • 100% completion rate • Member since 2023</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="price-card">
+                <div class="price-amount">$150</div>
+                <div class="price-label">Fixed Price Budget</div>
+                
+                <form class="offer-form" onsubmit="submitOffer(event)">
+                    <div class="form-group">
+                        <label for="offer-price">Your Offer Amount ($)</label>
+                        <input type="number" id="offer-price" placeholder="Enter your price" required>
+                        <div class="input-hint">Enter an amount between $50 and $200</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="delivery-time">Delivery Time (days)</label>
+                        <input type="number" id="delivery-time" placeholder="How many days?" required>
+                        <div class="input-hint">Estimated completion time</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cover-letter">Cover Letter</label>
+                        <textarea id="cover-letter" placeholder="Introduce yourself and explain why you're the best fit for this task..." required></textarea>
+                        <div class="input-hint">Describe your relevant experience and approach</div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Submit Offer</button>
+                    <button type="button" class="btn-save">Save for Later</button>
+                </form>
+                
+                <div class="success-notice" id="success-message">
+                    <div class="success-notice-title">✓ Offer Submitted Successfully!</div>
+                    <div class="success-notice-text">The client will review your offer and contact you if interested.</div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #111827;">Task Information</h3>
+                <div class="info-item">
+                    <span class="info-label">Task ID</span>
+                    <span class="info-value">#TK-2846</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Project Type</span>
+                    <span class="info-value">Fixed Price</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">1-2 weeks</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Experience Level</span>
+                    <span class="info-value">Intermediate</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Proposals</span>
+                    <span class="info-value">8 submitted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function submitOffer(event) {
+            event.preventDefault();
+            
+            // Show success message
+            document.getElementById('success-message').classList.add('show');
+            
+            // Scroll to success message
+            document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+            
+            // Optional: Reset form after 3 seconds and redirect
+            setTimeout(() => {
+                if (confirm('Your offer has been submitted! Would you like to view more tasks?')) {
+                    window.location.href = 'ui-3-browse.html';
+                }
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

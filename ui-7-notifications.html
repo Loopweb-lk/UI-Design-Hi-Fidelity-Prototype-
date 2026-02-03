@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-7: Notifications - TaskConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #667eea;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        
+        .page-header {
+            margin-bottom: 32px;
+        }
+        
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            color: #6b7280;
+            font-size: 15px;
+        }
+        
+        .notifications-header {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 24px;
+        }
+        
+        .filter-tab {
+            padding: 8px 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .filter-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-text {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        
+        .btn-text:hover {
+            background: #f3f4f6;
+        }
+        
+        .notifications-container {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+        }
+        
+        .notification-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            gap: 16px;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        
+        .notification-item:hover {
+            background: #f9fafb;
+        }
+        
+        .notification-item.unread {
+            background: #f0f9ff;
+        }
+        
+        .notification-item.unread:hover {
+            background: #e0f2fe;
+        }
+        
+        .notification-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .icon-blue {
+            background: #dbeafe;
+        }
+        
+        .icon-green {
+            background: #dcfce7;
+        }
+        
+        .icon-purple {
+            background: #ede9fe;
+        }
+        
+        .icon-orange {
+            background: #fed7aa;
+        }
+        
+        .icon-red {
+            background: #fee2e2;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #111827;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        
+        .notification-time {
+            font-size: 13px;
+            color: #9ca3af;
+            white-space: nowrap;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .notification-btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary-sm {
+            background: #667eea;
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary-sm:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary-sm {
+            background: #f3f4f6;
+            color: #374151;
+            border: none;
+        }
+        
+        .btn-secondary-sm:hover {
+            background: #e5e7eb;
+        }
+        
+        .unread-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            flex-shrink: 0;
+            margin-top: 6px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state-text {
+            color: #6b7280;
+            font-size: 15px;
+        }
+        
+        .load-more {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .btn-load-more {
+            padding: 12px 32px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-load-more:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🔗 TaskConnect</div>
+        <nav class="nav">
+            <a class="nav-link" href="ui-2-dashboard.html">Dashboard</a>
+            <a class="nav-link" href="ui-3-browse.html">Browse Tasks</a>
+            <a class="nav-link" href="ui-5-create-task.html">Post a Task</a>
+            <a class="nav-link" href="#">My Tasks</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notification-icon">
+                🔔
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-avatar" onclick="location.href='ui-6-profile.html'">JD</div>
+        </div>
+    </header>
+    
+    <main class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated on your tasks, offers, and messages</p>
+        </div>
+        
+        <div class="notifications-header">
+            <div class="filter-tabs">
+                <div class="filter-tab active">All (8)</div>
+                <div class="filter-tab">Unread (3)</div>
+                <div class="filter-tab">Tasks (5)</div>
+                <div class="filter-tab">Offers (2)</div>
+                <div class="filter-tab">Messages (1)</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-text" onclick="markAllRead()">Mark all as read</button>
+                <button class="btn-text">Settings</button>
+            </div>
+        </div>
+        
+        <div class="notifications-container">
+            <div class="notification-item unread">
+                <div class="notification-icon-box icon-green">
+                    ✓
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">New Offer Received</div>
+                            <div class="notification-message">
+                                Sarah Martinez submitted an offer of $120 for your task "Logo Design for Tech Startup". Review the proposal and respond.
+                            </div>
+                        </div>
+                        <div class="notification-time">2 hours ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-primary-sm" onclick="location.href='ui-4-task-details.html'">View Offer</button>
+                        <button class="notification-btn btn-secondary-sm">Dismiss</button>
+                    </div>
+                </div>
+                <div class="unread-indicator"></div>
+            </div>
+            
+            <div class="notification-item unread">
+                <div class="notification-icon-box icon-blue">
+                    💬
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">New Message from Alex Chen</div>
+                            <div class="notification-message">
+                                "Hi John! I have some questions about the website redesign project. When would be a good time to discuss the requirements?"
+                            </div>
+                        </div>
+                        <div class="notification-time">3 hours ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-primary-sm">Reply</button>
+                        <button class="notification-btn btn-secondary-sm">Dismiss</button>
+                    </div>
+                </div>
+                <div class="unread-indicator"></div>
+            </div>
+            
+            <div class="notification-item unread">
+                <div class="notification-icon-box icon-purple">
+                    📋
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">Task Deadline Reminder</div>
+                            <div class="notification-message">
+                                Your task "Mobile App Prototype" is due in 2 days. Make sure to complete and submit your work on time.
+                            </div>
+                        </div>
+                        <div class="notification-time">5 hours ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-primary-sm">View Task</button>
+                        <button class="notification-btn btn-secondary-sm">Dismiss</button>
+                    </div>
+                </div>
+                <div class="unread-indicator"></div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon-box icon-green">
+                    ✓
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">Task Completed Successfully</div>
+                            <div class="notification-message">
+                                Congratulations! Your task "SEO Blog Articles" has been marked as complete. Payment of $80 has been processed.
+                            </div>
+                        </div>
+                        <div class="notification-time">1 day ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-secondary-sm">View Receipt</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon-box icon-orange">
+                    💰
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">Payment Received</div>
+                            <div class="notification-message">
+                                You received $150 for completing "Logo Design for Tech Startup". Funds are now available in your account.
+                            </div>
+                        </div>
+                        <div class="notification-time">2 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-secondary-sm">View Earnings</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon-box icon-blue">
+                    ⭐
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">New 5-Star Review</div>
+                            <div class="notification-message">
+                                Michael Brown left you a 5-star review: "Excellent work! Very professional and delivered ahead of schedule. Highly recommend!"
+                            </div>
+                        </div>
+                        <div class="notification-time">3 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-secondary-sm">View Profile</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon-box icon-purple">
+                    🎯
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">Task Matching Your Skills</div>
+                            <div class="notification-message">
+                                New task "UI/UX Design for Mobile Banking App" matches your skills in UI Design and Figma. Submit an offer before it closes.
+                            </div>
+                        </div>
+                        <div class="notification-time">4 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-primary-sm" onclick="location.href='ui-3-browse.html'">Browse Task</button>
+                        <button class="notification-btn btn-secondary-sm">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon-box icon-red">
+                    ⚠️
+                </div>
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div>
+                            <div class="notification-title">Offer Declined</div>
+                            <div class="notification-message">
+                                Your offer for "Product Packaging Design" was not selected. The client chose another freelancer. Keep applying to more tasks!
+                            </div>
+                        </div>
+                        <div class="notification-time">5 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="notification-btn btn-secondary-sm">Find Similar Tasks</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="load-more">
+                <button class="btn-load-more">Load More Notifications</button>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        function markAllRead() {
+            // Remove unread class from all notifications
+            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                item.classList.remove('unread');
+            });
+            
+            // Remove all unread indicators
+            document.querySelectorAll('.unread-indicator').forEach(indicator => {
+                indicator.remove();
+            });
+            
+            // Update badge
+            document.querySelector('.notification-badge').textContent = '0';
+            
+            // Update filter tabs
+            document.querySelector('.filter-tab.active').textContent = 'All (8)';
+            document.querySelectorAll('.filter-tab')[1].textContent = 'Unread (0)';
+            
+            alert('All notifications marked as read!');
+        }
+    </script>
+</body>
+</html>

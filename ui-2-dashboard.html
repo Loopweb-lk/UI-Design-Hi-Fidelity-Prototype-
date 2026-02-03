@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-2: Dashboard - TaskConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: #667eea;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome-content h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-content p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .btn-create-task {
+            background: white;
+            color: #667eea;
+            padding: 14px 28px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-create-task:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .stat-title {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .icon-blue { background: #dbeafe; }
+        .icon-green { background: #dcfce7; }
+        .icon-purple { background: #f3e8ff; }
+        .icon-orange { background: #fed7aa; }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        
+        .stat-change {
+            font-size: 13px;
+            color: #10b981;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #111827;
+        }
+        
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+        
+        .task-category {
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .task-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #10b981;
+        }
+        
+        .task-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+        
+        .task-description {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #f3f4f6;
+        }
+        
+        .task-location {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .task-time {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 32px;
+        }
+        
+        .action-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #374151;
+        }
+        
+        .action-btn:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+        
+        .action-btn-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .action-btn-text {
+            font-weight: 600;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🔗 TaskConnect</div>
+        <nav class="nav">
+            <a class="nav-link active" href="ui-2-dashboard.html">Dashboard</a>
+            <a class="nav-link" href="ui-3-browse.html">Browse Tasks</a>
+            <a class="nav-link" href="ui-5-create-task.html">Post a Task</a>
+            <a class="nav-link" href="#">My Tasks</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notification-icon" onclick="location.href='ui-7-notifications.html'">
+                🔔
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-avatar" onclick="location.href='ui-6-profile.html'">JD</div>
+        </div>
+    </header>
+    
+    <main class="main-container">
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1>Welcome back, John! 👋</h1>
+                <p>You have 3 active tasks and 5 new offers waiting for review.</p>
+            </div>
+            <a href="ui-5-create-task.html" class="btn-create-task">+ Create New Task</a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Active Tasks</span>
+                    <div class="stat-icon icon-blue">📋</div>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="stat-change">+2 from last week</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Completed</span>
+                    <div class="stat-icon icon-green">✓</div>
+                </div>
+                <div class="stat-value">48</div>
+                <div class="stat-change">+8 this month</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Offers</span>
+                    <div class="stat-icon icon-purple">💼</div>
+                </div>
+                <div class="stat-value">23</div>
+                <div class="stat-change">5 pending review</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Spent</span>
+                    <div class="stat-icon icon-orange">💰</div>
+                </div>
+                <div class="stat-value">$2,450</div>
+                <div class="stat-change">This quarter</div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Recommended Tasks for You</h2>
+        <div class="task-grid">
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category">Design</span>
+                    <span class="task-price">$150</span>
+                </div>
+                <h3 class="task-title">Logo Design for Tech Startup</h3>
+                <p class="task-description">Need a modern, minimalist logo for a new SaaS platform. Looking for creative concepts with multiple revisions.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 2 hours ago</span>
+                </div>
+            </a>
+            
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category" style="background: #dbeafe; color: #2563eb;">Development</span>
+                    <span class="task-price">$500</span>
+                </div>
+                <h3 class="task-title">Build Mobile App Prototype</h3>
+                <p class="task-description">Looking for a developer to create a functional prototype for an iOS fitness tracking app with 5-7 screens.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 5 hours ago</span>
+                </div>
+            </a>
+            
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category" style="background: #fef3c7; color: #d97706;">Writing</span>
+                    <span class="task-price">$80</span>
+                </div>
+                <h3 class="task-title">SEO Blog Articles (5 Posts)</h3>
+                <p class="task-description">Need 5 SEO-optimized blog posts (1000 words each) about digital marketing trends. Must include keyword research.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 1 day ago</span>
+                </div>
+            </a>
+            
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category" style="background: #dcfce7; color: #16a34a;">Marketing</span>
+                    <span class="task-price">$200</span>
+                </div>
+                <h3 class="task-title">Social Media Campaign Strategy</h3>
+                <p class="task-description">Create a comprehensive 30-day social media strategy for a fashion brand launching a new product line.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 3 hours ago</span>
+                </div>
+            </a>
+            
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category" style="background: #fee2e2; color: #dc2626;">Video Editing</span>
+                    <span class="task-price">$120</span>
+                </div>
+                <h3 class="task-title">Edit YouTube Tutorial Videos</h3>
+                <p class="task-description">Edit 10 educational videos (10-15 min each) with transitions, graphics, and subtitles for a YouTube channel.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 6 hours ago</span>
+                </div>
+            </a>
+            
+            <a href="ui-4-task-details.html" class="task-card">
+                <div class="task-header">
+                    <span class="task-category" style="background: #e0e7ff; color: #4f46e5;">Translation</span>
+                    <span class="task-price">$95</span>
+                </div>
+                <h3 class="task-title">Translate Website Content (EN to ES)</h3>
+                <p class="task-description">Translate e-commerce website content from English to Spanish. Approximately 50 pages of product descriptions and content.</p>
+                <div class="task-meta">
+                    <span class="task-location">📍 Remote</span>
+                    <span class="task-time">Posted 4 hours ago</span>
+                </div>
+            </a>
+        </div>
+        
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions">
+            <a href="ui-3-browse.html" class="action-btn">
+                <div class="action-btn-icon">🔍</div>
+                <div class="action-btn-text">Browse All Tasks</div>
+            </a>
+            <a href="ui-5-create-task.html" class="action-btn">
+                <div class="action-btn-icon">➕</div>
+                <div class="action-btn-text">Post New Task</div>
+            </a>
+            <a href="#" class="action-btn">
+                <div class="action-btn-icon">💬</div>
+                <div class="action-btn-text">My Messages</div>
+            </a>
+            <a href="ui-6-profile.html" class="action-btn">
+                <div class="action-btn-icon">⚙️</div>
+                <div class="action-btn-text">Settings</div>
+            </a>
+        </div>
+    </main>
+</body>
+</html>
